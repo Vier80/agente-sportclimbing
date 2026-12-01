@@ -1,10 +1,15 @@
-# Workflow "Agente Sport Climbing" - versione 1 (solo prova, nessuna scrittura su Notion)
+# Workflow "Agente Sport Climbing" - versione 2 (prova o scrittura su Notion)
 # Va messo nel repository in .github/workflows/sportclimbing.yml
 name: Agente Sport Climbing
 
 on:
   workflow_dispatch:
     inputs:
+      dry_run:
+        description: "Solo prova (non scrive su Notion)?"
+        type: choice
+        options: ["true", "false"]
+        default: "true"
       solo_gara:
         description: "Facoltativo: parte del nome di una gara (scrivi SOLO il valore, es. Keqiao)"
         required: false
@@ -15,18 +20,21 @@ on:
         default: "2025-01-01"
 
 jobs:
-  prova:
+  agente:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 350   # il primo caricamento (circa 11.000 righe) dura 1-2 ore
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Prova di lettura dal sito World Climbing
+      - name: Agente Sport Climbing
         run: python scrape_sportclimbing.py
         env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
           SOLO_GARA: ${{ inputs.solo_gara }}
           DATA_INIZIO: ${{ inputs.data_inizio }}
       - name: Salva rapporto e CSV
