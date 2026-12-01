@@ -1,0 +1,39 @@
+# Workflow "Agente Sport Climbing" - versione 1 (solo prova, nessuna scrittura su Notion)
+# Va messo nel repository in .github/workflows/sportclimbing.yml
+name: Agente Sport Climbing
+
+on:
+  workflow_dispatch:
+    inputs:
+      solo_gara:
+        description: "Facoltativo: parte del nome di una gara (scrivi SOLO il valore, es. Keqiao)"
+        required: false
+        default: ""
+      data_inizio:
+        description: "Data di partenza (AAAA-MM-GG)"
+        required: false
+        default: "2025-01-01"
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Prova di lettura dal sito World Climbing
+        run: python scrape_sportclimbing.py
+        env:
+          SOLO_GARA: ${{ inputs.solo_gara }}
+          DATA_INIZIO: ${{ inputs.data_inizio }}
+      - name: Salva rapporto e CSV
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapporto-sportclimbing
+          path: |
+            rapporto_sportclimbing.txt
+            prova_sportclimbing.csv
